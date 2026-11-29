@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>DukaanSaathi AI</title>
+<style>
+:root{--bg:#0b1220;--panel:#131e30;--line:#26364c;--muted:#9aabc1;--white:#f5f8fc;--green:#23c58a;--blue:#6ba7ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(150deg,#0b1220,#111d31);color:var(--white);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.wrap{max-width:480px;margin:auto;padding:26px 18px 40px}.brand{display:flex;align-items:center;gap:12px;margin:14px 0 28px}.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,#20c997,#3c82f6);display:grid;place-items:center;font-size:25px;font-weight:800;color:#071522}.brand h1{font-size:21px;margin:0}.brand p{margin:3px 0 0;color:var(--muted);font-size:12px}
+h2{font-size:25px;line-height:1.2;margin:0 0 8px}.sub{color:var(--muted);margin:0 0 22px;line-height:1.5}.card{background:rgba(19,30,48,.96);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 18px 50px #0003}
+.tabs{display:flex;background:#0b1423;border-radius:12px;padding:4px;margin-bottom:18px}.tabs button{flex:1;background:transparent;color:var(--muted);border:0;padding:11px;border-radius:9px;font-weight:700}.tabs button.active{background:#24364f;color:white}
+label{display:block;color:#c5d1e0;font-size:13px;margin:14px 0 7px}input,select{width:100%;padding:14px;border:1px solid #31445e;border-radius:11px;background:#0c1728;color:white;font:inherit;outline:none}input:focus,select:focus{border-color:var(--blue)}
+.primary{width:100%;border:0;border-radius:12px;padding:15px;margin-top:20px;background:linear-gradient(90deg,#20c997,#168fba);color:#061522;font-size:15px;font-weight:800}.primary:disabled{opacity:.55}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:16px}.msg{margin-top:14px;padding:12px;border-radius:10px;background:#1b3044;color:#c9e4ff;font-size:13px;display:none;line-height:1.45}.msg.error{background:#48252d;color:#ffd6dc}
+.hidden{display:none!important}.welcome{margin:24px 0 16px}.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.tile{background:#0d192a;border:1px solid var(--line);padding:15px;border-radius:14px}.tile strong{display:block;font-size:19px}.tile span{font-size:12px;color:var(--muted)}.logout{background:transparent;border:1px solid var(--line);color:#dbe7f5;padding:10px 14px;border-radius:10px;margin-top:20px}
+</style>
+</head>
+<body><main class="wrap">
+<header class="brand"><div class="logo">D</div><div><h1>DukaanSaathi AI</h1><p>Har dukaan ka smart business partner</p></div></header>
+<section id="authView">
+<h2>Apni dukaan ko smart banayein</h2><p class="sub">Login karein ya naya account banayein. Aapka business data aapke account se juda rahega.</p>
+<div class="card">
+<div class="tabs"><button id="loginTab" class="active" type="button">Login</button><button id="signupTab" type="button">Naya account</button></div>
+<form id="authForm">
+<label>Email address</label><input id="email" type="email" placeholder="example@gmail.com" autocomplete="email" required>
+<label>Password</label><input id="password" type="password" placeholder="Kam se kam 6 characters" minlength="6" autocomplete="current-password" required>
+<button class="primary" id="authBtn">Login karein</button>
+</form><div id="authMsg" class="msg" role="status"></div>
+<p class="note">Aapka password secure authentication ke through verify hota hai. Apna password kisi ke saath share na karein.</p>
+</div></section>
+<section id="setupView" class="hidden">
+<h2>Apni dukaan ki details</h2><p class="sub">Ye details ek baar bhariye. Baad mein profile se badli ja sakengi.</p>
+<div class="card"><form id="shopForm">
+<label>Dukaan ka naam</label><input id="shopName" placeholder="Jaise: Sharma General Store" required>
+<label>Dukaan ka type</label><select id="shopType" required><option value="">Select karein</option><option value="Kirana">Kirana / General Store</option><option value="Mobile Repair">Mobile Repair</option><option value="Garments">Garments / कपड़े</option><option value="Salon">Salon</option><option value="Hardware">Hardware</option><option value="Other">Other</option></select>
+<label>Mobile number</label><input id="shopPhone" type="tel" inputmode="numeric" placeholder="10 digit mobile number" pattern="[0-9+ -]{10,15}" required>
+<button class="primary" id="saveShopBtn">Dukaan save karein</button>
+</form><div id="setupMsg" class="msg"></div></div>
+</section>
+<section id="homeView" class="hidden">
+<div class="welcome"><p class="sub" style="margin-bottom:6px">Namaste! 👋</p><h2 id="homeShopName">Aapki dukaan</h2><p class="sub" id="homeShopType"></p></div>
+<div class="card"><h3 style="margin:0 0 6px">Aapka business workspace ready hai</h3><p class="sub" style="margin:0">Agla step: Khata, products, sales aur expenses ko ek-ek karke activate karna.</p>
+<div class="stat"><div class="tile"><strong>Khata</strong><span>Customer udhaar</span></div><div class="tile"><strong>Stock</strong><span>Products & inventory</span></div><div class="tile"><strong>Sales</strong><span>Billing & collection</span></div><div class="tile"><strong>Reports</strong><span>Business hisaab</span></div></div>
+<button class="logout" id="logoutBtn">Logout</button></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://zkoznrhgjvgfhpwdlsoz.supabase.co';
+const SUPABASE_KEY='sb_publishable_41rNFaDAECCnq6uXMWTljw_5jq8AHpR';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let mode='login', currentUser=null;
+const $=id=>document.getElementById(id);
+function show(view){['authView','setupView','homeView'].forEach(id=>$(id).classList.toggle('hidden',id!==view))}
+function message(id,text,error=false){const el=$(id);el.textContent=text;el.className='msg'+(error?' error':'');el.style.display='block'}
+function setBusy(id,busy,text){const b=$(id);b.disabled=busy;if(!busy)b.textContent=text}
+$('loginTab').onclick=()=>{mode='login';$('loginTab').classList.add('active');$('signupTab').classList.remove('active');$('authBtn').textContent='Login karein';$('password').autocomplete='current-password';$('authMsg').style.display='none'};
+$('signupTab').onclick=()=>{mode='signup';$('signupTab').classList.add('active');$('loginTab').classList.remove('active');$('authBtn').textContent='Account banayein';$('password').autocomplete='new-password';$('authMsg').style.display='none'};
+async function loadWorkspace(user){
+ currentUser=user;
+ const {data,error}=await db.from('shops').select('id,shop_name,shop_type,phone').eq('owner_id',user.id).limit(1);
+ if(error){show('authView');message('authMsg','Shop details load nahi hui: '+error.message,true);return}
+ if(data&&data.length){$('homeShopName').textContent=data[0].shop_name;$('homeShopType').textContent=data[0].shop_type+' • '+data[0].phone;show('homeView')}
+ else show('setupView');
+}
+$('authForm').onsubmit=async e=>{
+ e.preventDefault();const email=$('email').value.trim(),password=$('password').value;
+ setBusy('authBtn',true,mode==='login'?'Login karein':'Account banayein');
+ const result=mode==='login'?await db.auth.signInWithPassword({email,password}):await db.auth.signUp({email,password});
+ setBusy('authBtn',false,mode==='login'?'Login karein':'Account banayein');
+ if(result.error){message('authMsg',result.error.message,true);return}
+ if(mode==='signup'&&!result.data.session){message('authMsg','Account ban gaya! Apna email inbox check karke verification link par click karein. Phir yahan login karein.');return}
+ if(result.data.user)await loadWorkspace(result.data.user);
+};
+$('shopForm').onsubmit=async e=>{
+ e.preventDefault();if(!currentUser)return;
+ setBusy('saveShopBtn',true,'Save ho raha hai...');
+ const row={owner_id:currentUser.id,shop_name:$('shopName').value.trim(),shop_type:$('shopType').value,phone:$('shopPhone').value.trim()};
+ const {data,error}=await db.from('shops').insert(row).select('shop_name,shop_type,phone').single();
+ setBusy('saveShopBtn',false,'Dukaan save karein');
+ if(error){message('setupMsg','Save nahi hua: '+error.message,true);return}
+ $('homeShopName').textContent=data.shop_name;$('homeShopType').textContent=data.shop_type+' • '+data.phone;show('homeView');
+};
+$('logoutBtn').onclick=async()=>{await db.auth.signOut();currentUser=null;show('authView')};
+(async()=>{const {data}=await db.auth.getSession();if(data.session)await loadWorkspace(data.session.user)})();
+</script></body></html>
